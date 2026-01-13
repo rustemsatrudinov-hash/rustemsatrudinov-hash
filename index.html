@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Трекер Привычек 🎮</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .streak-banner {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .streak-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .habit-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .habit-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .habit-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+            flex: 1;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9em;
+        }
+
+        .input-section {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .target-info {
+            color: #666;
+            font-size: 0.9em;
+            white-space: nowrap;
+        }
+
+        .progress-bar-container {
+            background: #e0e0e0;
+            height: 35px;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            transition: all 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .add-habit-form {
+            background: #f0f0f0;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+
+        .form-row input {
+            flex: 1;
+            min-width: 150px;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        .add-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .add-btn:hover {
+            background: #5568d3;
+        }
+
+        .total-score {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .total-score .score {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .history-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .history-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .history-date {
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .history-habit {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+            margin-top: 15px;
+        }
+
+        .calendar-day {
+            aspect-ratio: 1;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .calendar-day.empty {
+            background: #f0f0f0;
+        }
+
+        .calendar-day.completed {
+            background: #2ed573;
+            color: white;
+        }
+
+        .calendar-day.partial {
+            background: #ffa502;
+            color: white;
+        }
+
+        .calendar-day.missed {
+            background: #ff4757;
+            color: white;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .emoji-celebration {
+            font-size: 3em;
+            text-align: center;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .emoji-celebration.show {
+            display: block;
+            animation: bounce 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .save-btn {
+            background: linear-gradient(135deg, #2ed573 0%, #1abc9c 100%);
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(46, 213, 115, 0.3);
+            transition: all 0.3s;
+        }
+
+        .save-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 8px rgba(46, 213, 115, 0.3);
+        }
+
+        .save-btn.saved {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: linear-gradient(135deg, #2ed573 0%, #1abc9c 100%);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            z-index: 1000;
+            opacity: 0;
+            transition: all 0.5s ease;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        .complete-badge {
+            display: inline-block;
+            background: #2ed573;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            margin-left: 10px;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Трекер Привычек</h1>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('today')">📅 Сегодня</button>
+            <button class="tab" onclick="switchTab('stats')">📊 Статистика</button>
+            <button class="tab" onclick="switchTab('history')">📜 История</button>
+            <button class="tab" onclick="switchTab('manage')">⚙️ Управление</button>
+        </div>
+
+        <div id="today" class="tab-content active">
+            <div class="streak-banner">
+                <div>🔥 Серия дней</div>
+                <div class="streak-number" id="streakDays">0</div>
+                <div id="streakMessage">Начни серию сегодня!</div>
+            </div>
+
+            <div class="emoji-celebration" id="celebration"></div>
+
+            <div id="habitsContainer"></div>
+
+            <div class="total-score">
+                <h2>🏆 Прогресс сегодня</h2>
+                <div class="score" id="totalScore">0%</div>
+                <div id="motivationText">Начни свой день!</div>
+                <button class="save-btn" onclick="saveProgress()">
+                    💾 Сохранить прогресс
+                </button>
+            </div>
+        </div>
+
+        <div id="stats" class="tab-content">
+            <h2 style="margin-bottom: 15px;">📊 Статистика</h2>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalDays">0</div>
+                    <div class="stat-label">Всего дней</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="perfectDays">0</div>
+                    <div class="stat-label">Идеальных дней</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="currentStreak">0</div>
+                    <div class="stat-label">Текущая серия</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="bestStreak">0</div>
+                    <div class="stat-label">Лучшая серия</div>
+                </div>
+            </div>
+
+            <h3 style="margin-top: 30px; margin-bottom: 10px;">Календарь последних 28 дней</h3>
+            <div class="calendar" id="calendar"></div>
+            <div style="display: flex; gap: 15px; margin-top: 15px; font-size: 0.9em;">
+                <span>🟢 100% выполнено</span>
+                <span>🟠 50-99%</span>
+                <span>🔴 0-49%</span>
+            </div>
+        </div>
+
+        <div id="history" class="tab-content">
+            <h2 style="margin-bottom: 15px;">📜 История выполнения</h2>
+            <div class="history-list" id="historyList"></div>
+        </div>
+
+        <div id="manage" class="tab-content">
+            <h2 style="margin-bottom: 15px;">➕ Добавить привычку</h2>
+            <div class="add-habit-form">
+                <div class="form-row">
+                    <input type="text" id="newHabitName" placeholder="Название привычки">
+                    <input type="text" id="newHabitIcon" placeholder="Эмодзи (📚)">
+                </div>
+                <div class="form-row">
+                    <input type="number" id="newHabitTarget" placeholder="Цель (например, 10)">
+                    <input type="text" id="newHabitUnit" placeholder="Единица (стр, слов, раз)">
+                </div>
+                <button class="add-btn" onclick="addNewHabit()">➕ Добавить привычку</button>
+            </div>
+
+            <h2 style="margin-top: 30px; margin-bottom: 15px;">📋 Мои привычки</h2>
+            <div id="manageHabitsList"></div>
+
+            <div class="btn-group">
+                <button class="btn btn-danger" onclick="resetToday()">🔄 Сбросить сегодня</button>
+                <button class="btn btn-danger" onclick="clearAllData()">⚠️ Очистить все данные</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast">✅ Прогресс сохранен!</div>
+
+    <script>
+        let habits = {};
+        let history = {};
+        let streak = 0;
+        let bestStreak = 0;
+
+        const defaultHabits = {
+            reading: { name: 'Чтение книги', icon: '📚', target: 10, unit: 'стр', current: 0 },
+            chinese: { name: 'Китайский язык', icon: '🇨🇳', target: 10, unit: 'слов', current: 0 },
+            pushups: { name: 'Отжимания', icon: '💪', target: 50, unit: 'раз', current: 0 },
+            reels: { name: 'Рилсы', icon: '🎬', target: 2, unit: 'шт', current: 0 }
+        };
+
+        const motivationMessages = [
+            'Начни свой день!',
+            'Хорошее начало! 💪',
+            'Продолжай в том же духе! 🔥',
+            'Ты на полпути! 🚀',
+            'Почти готово! ⭐',
+            'Отличная работа! 🎉',
+            'ЛЕГЕНДА! 👑'
+        ];
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+
+            if (tabName === 'stats') renderStats();
+            if (tabName === 'history') renderHistory();
+            if (tabName === 'manage') renderManageHabits();
+        }
+
+        function renderHabits() {
+            const container = document.getElementById('habitsContainer');
+            container.innerHTML = '';
+
+            for (let id in habits) {
+                const habit = habits[id];
+                const percentage = Math.min((habit.current / habit.target) * 100, 100);
+                const isComplete = percentage >= 100;
+                
+                const card = document.createElement('div');
+                card.className = 'habit-card';
+                card.innerHTML = `
+                    <div class="habit-header">
+                        <span class="habit-title">${habit.icon} ${habit.name}${isComplete ? '<span class="complete-badge">✓ Выполнено</span>' : ''}</span>
+                    </div>
+                    <div class="input-section">
+                        <input type="number" id="${id}" value="${habit.current || ''}" min="0" placeholder="Сколько сделал?" onchange="updateHabit('${id}')">
+                        <span class="target-info">Цель: ${habit.target} ${habit.unit}</span>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="${id}-bar" style="width: ${percentage}%; background: ${getColor(percentage)}">${Math.round(percentage)}%</div>
+                    </div>
+                    <div class="stats">
+                        <span>Выполнено: <strong>${habit.current}</strong> ${habit.unit}</span>
+                        <span>Осталось: <strong>${Math.max(0, habit.target - habit.current)}</strong> ${habit.unit}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function renderManageHabits() {
+            const container = document.getElementById('manageHabitsList');
+            container.innerHTML = '';
+
+            for (let id in habits) {
+                const habit = habits[id];
+                const card = document.createElement('div');
+                card.className = 'habit-card';
+                card.innerHTML = `
+                    <div class="habit-header">
+                        <span class="habit-title">${habit.icon} ${habit.name}</span>
+                        <button class="delete-btn" onclick="deleteHabit('${id}')">🗑️ Удалить</button>
+                    </div>
+                    <div class="stats">
+                        <span>Цель: ${habit.target} ${habit.unit}</span>
+                    </div>
+                `;
+                container.appendChild(card);
+            }
+        }
+
+        function addNewHabit() {
+            const name = document.getElementById('newHabitName').value.trim();
+            const icon = document.getElementById('newHabitIcon').value.trim() || '📌';
+            const target = parseInt(document.getElementById('newHabitTarget').value);
+            const unit = document.getElementById('newHabitUnit').value.trim() || 'раз';
+
+            if (!name || !target) {
+                alert('Заполните название и цель!');
+                return;
+            }
+
+            const id = 'habit_' + Date.now();
+            habits[id] = { name, icon, target, unit, current: 0 };
+
+            document.getElementById('newHabitName').value = '';
+            document.getElementById('newHabitIcon').value = '';
+            document.getElementById('newHabitTarget').value = '';
+            document.getElementById('newHabitUnit').value = '';
+
+            saveData();
+            renderHabits();
+            renderManageHabits();
+            updateTotalScore();
+        }
+
+        function deleteHabit(id) {
+            if (confirm('Удалить эту привычку?')) {
+                delete habits[id];
+                saveData();
+                renderHabits();
+                renderManageHabits();
+                updateTotalScore();
+            }
+        }
+
+        function updateHabit(id) {
+            const value = parseInt(document.getElementById(id).value) || 0;
+            const oldValue = habits[id].current;
+            habits[id].current = value;
+            
+            const percentage = Math.min((value / habits[id].target) * 100, 100);
+            const oldPercentage = Math.min((oldValue / habits[id].target) * 100, 100);
+            const bar = document.getElementById(`${id}-bar`);
+            bar.style.width = percentage + '%';
+            bar.style.background = getColor(percentage);
+            bar.textContent = Math.round(percentage) + '%';
+
+            // Вибрация при изменении
+            vibrate(10);
+
+            // Специальная вибрация и анимация при достижении 100%
+            if (percentage >= 100 && oldPercentage < 100) {
+                vibrate([50, 100, 50]);
+                showCelebration();
+            }
+
+            updateTotalScore();
+            renderHabits();
+        }
+
+        function getColor(percentage) {
+            if (percentage < 25) return '#ff4757';
+            if (percentage < 50) return '#ffa502';
+            if (percentage < 75) return '#ffd93d';
+            if (percentage < 100) return '#6bcf7f';
+            return '#2ed573';
+        }
+
+        function updateTotalScore() {
+            let totalPercentage = 0;
+            let count = 0;
+
+            for (let id in habits) {
+                const percentage = Math.min((habits[id].current / habits[id].target) * 100, 100);
+                totalPercentage += percentage;
+                count++;
+            }
+
+            const avgPercentage = count > 0 ? totalPercentage / count : 0;
+            document.getElementById('totalScore').textContent = Math.round(avgPercentage) + '%';
+
+            const motivationIndex = Math.min(Math.floor(avgPercentage / 15), motivationMessages.length - 1);
+            document.getElementById('motivationText').textContent = motivationMessages[motivationIndex];
+        }
+
+        function showCelebration() {
+            const celebration = document.getElementById('celebration');
+            const emojis = ['🎉', '🎊', '⭐', '🏆', '💪', '🔥', '✨', '👏'];
+            celebration.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+            celebration.classList.add('show');
+            setTimeout(() => celebration.classList.remove('show'), 1000);
+        }
+
+        function vibrate(pattern) {
+            if ('vibrate' in navigator) {
+                navigator.vibrate(pattern);
+            }
+        }
+
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.style.background = isSuccess 
+                ? 'linear-gradient(135deg, #2ed573 0%, #1abc9c 100%)'
+                : 'linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%)';
+            
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function saveProgress() {
+            const button = event.target;
+            button.textContent = '⏳ Сохранение...';
+            button.disabled = true;
+
+            // Длинная вибрация при сохранении
+            vibrate([30, 50, 30, 50, 100]);
+
+            setTimeout(() => {
+                saveData();
+                
+                button.textContent = '✅ Сохранено!';
+                button.classList.add('saved');
+                
+                // Определяем уровень выполнения
+                let totalPercentage = 0;
+                let count = 0;
+                for (let id in habits) {
+                    const percentage = Math.min((habits[id].current / habits[id].target) * 100, 100);
+                    totalPercentage += percentage;
+                    count++;
+                }
+                const avgPercentage = count > 0 ? totalPercentage / count : 0;
+
+                let message = '✅ Прогресс сохранен!';
+                if (avgPercentage >= 100) {
+                    message = '🏆 Идеально! Все цели достигнуты!';
+                } else if (avgPercentage >= 75) {
+                    message = '🔥 Отлично! Продолжай в том же духе!';
+                } else if (avgPercentage >= 50) {
+                    message = '💪 Хорошо! Еще немного усилий!';
+                }
+
+                showToast(message);
+
+                setTimeout(() => {
+                    button.textContent = '💾 Сохранить прогресс';
+                    button.classList.remove('saved');
+                    button.disabled = false;
+                }, 2000);
+            }, 500);
+        }
+
+        function calculateStreak() {
+            const dates = Object.keys(history).sort().reverse();
+            let currentStreak = 0;
+            let bestStreakCount = 0;
+            let tempStreak = 0;
+            
+            const today = new Date().toDateString();
+            let checkDate = new Date();
+
+            for (let date of dates) {
+                const dayData = history[date];
+                let totalPercentage = 0;
+                let count = 0;
+
+                for (let id in dayData) {
+                    if (habits[id]) {
+                        const percentage = Math.min((dayData[id] / habits[id].target) * 100, 100);
+                        totalPercentage += percentage;
+                        count++;
+                    }
+                }
+
+                const avgPercentage = count > 0 ? totalPercentage / count : 0;
+
+                if (avgPercentage >= 50) {
+                    tempStreak++;
+                    if (date === checkDate.toDateString()) {
+                        currentStreak = tempStreak;
+                    }
+                } else {
+                    if (tempStreak > bestStreakCount) bestStreakCount = tempStreak;
+                    tempStreak = 0;
+                }
+
+                checkDate.setDate(checkDate.getDate() - 1);
+            }
+
+            if (tempStreak > bestStreakCount) bestStreakCount = tempStreak;
+            
+            streak = currentStreak;
+            bestStreak = Math.max(bestStreakCount, bestStreak);
+
+            document.getElementById('streakDays').textContent = streak;
+            
+            if (streak === 0) {
+                document.getElementById('streakMessage').textContent = 'Начни серию сегодня!';
+            } else if (streak === 1) {
+                document.getElementById('streakMessage').textContent = 'Отличное начало! 🎯';
+            } else if (streak < 7) {
+                document.getElementById('streakMessage').textContent = `${streak} дня подряд! Продолжай! 💪`;
+            } else {
+                document.getElementById('streakMessage').textContent = `${streak} дней! Ты легенда! 🏆`;
+            }
+        }
+
+        function renderStats() {
+            const dates = Object.keys(history);
+            const perfectDays = dates.filter(date => {
+                const dayData = history[date];
+                let allComplete = true;
+                for (let id in habits) {
+                    if (!dayData[id] || dayData[id] < habits[id].target) {
+                        allComplete = false;
+                    }
+                }
+                return allComplete;
+            }).length;
+
+            document.getElementById('totalDays').textContent = dates.length;
+            document.getElementById('perfectDays').textContent = perfectDays;
+            document.getElementById('currentStreak').textContent = streak;
+            document.getElementById('bestStreak').textContent = bestStreak;
+
+            renderCalendar();
+        }
+
+        function renderCalendar() {
+            const calendar = document.getElementById('calendar');
+            calendar.innerHTML = '';
+
+            const today = new Date();
+            
+            for (let i = 27; i >= 0; i--) {
+                const date = new Date(today);
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toDateString();
+                
+                const day = document.createElement('div');
+                day.className = 'calendar-day';
+                day.textContent = date.getDate();
+
+                if (history[dateStr]) {
+                    let totalPercentage = 0;
+                    let count = 0;
+
+                    for (let id in history[dateStr]) {
+                        if (habits[id]) {
+                            const percentage = Math.min((history[dateStr][id] / habits[id].target) * 100, 100);
+                            totalPercentage += percentage;
+                            count++;
+                        }
+                    }
+
+                    const avgPercentage = count > 0 ? totalPercentage / count : 0;
+
+                    if (avgPercentage >= 100) {
+                        day.classList.add('completed');
+                    } else if (avgPercentage >= 50) {
+                        day.classList.add('partial');
+                    } else if (avgPercentage > 0) {
+                        day.classList.add('missed');
+                    } else {
+                        day.classList.add('empty');
+                    }
+                } else {
+                    day.classList.add('empty');
+                }
+
+                calendar.appendChild(day);
+            }
+        }
+
+        function renderHistory() {
+            const container = document.getElementById('historyList');
+            container.innerHTML = '';
+
+            const dates = Object.keys(history).sort().reverse();
+
+            if (dates.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #666;">История пока пуста</p>';
+                return;
+            }
+
+            dates.slice(0, 30).forEach(dateStr => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                
+                const date = new Date(dateStr);
+                const formattedDate = date.toLocaleDateString('ru-RU', { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                });
+
+                let habitsHtml = '';
+                for (let id in history[dateStr]) {
+                    if (habits[id]) {
+                        const value = history[dateStr][id];
+                        const target = habits[id].target;
+                        const percentage = Math.min((value / target) * 100, 100);
+                        habitsHtml += `
+                            <div class="history-habit">
+                                <span>${habits[id].icon} ${habits[id].name}</span>
+                                <span>${value}/${target} ${habits[id].unit} (${Math.round(percentage)}%)</span>
+                            </div>
+                        `;
+                    }
+                }
+
+                item.innerHTML = `
+                    <div class="history-date">${formattedDate}</div>
+                    ${habitsHtml}
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function saveData() {
+            const today = new Date().toDateString();
+            
+            history[today] = {};
+            for (let id in habits) {
+                history[today][id] = habits[id].current;
+            }
+
+            const data = {
+                habits: habits,
+                history: history,
+                bestStreak: bestStreak
+            };
+
+            localStorage.setItem('habitTrackerPro', JSON.stringify(data));
+            calculateStreak();
+        }
+
+        function loadData() {
+            const saved = localStorage.getItem('habitTrackerPro');
+            
+            if (saved) {
+                const data = JSON.parse(saved);
+                habits = data.habits || {};
+                history = data.history || {};
+                bestStreak = data.bestStreak || 0;
+
+                const today = new Date().toDateString();
+                if (history[today]) {
+                    for (let id in habits) {
+                        habits[id].current = history[today][id] || 0;
+                    }
+                } else {
+                    for (let id in habits) {
+                        habits[id].current = 0;
+                    }
+                }
+            } else {
+                habits = JSON.parse(JSON.stringify(defaultHabits));
+            }
+
+            calculateStreak();
+            renderHabits();
+            updateTotalScore();
+        }
+
+        function resetToday() {
+            if (confirm('Сбросить прогресс сегодняшнего дня?')) {
+                for (let id in habits) {
+                    habits[id].current = 0;
+                }
+                const today = new Date().toDateString();
+                delete history[today];
+                saveData();
+                renderHabits();
+                updateTotalScore();
+            }
+        }
+
+        function clearAllData() {
+            if (confirm('⚠️ ЭТО УДАЛИТ ВСЮ ИСТОРИЮ И ВСЕ ПРИВЫЧКИ! Вы уверены?')) {
+                if (confirm('Последнее предупреждение! Все данные будут потеряны навсегда!')) {
+                    localStorage.removeItem('habitTrackerPro');
+                    location.reload();
+                }
+            }
+        }
+
+        loadData();
+    </script>
+</body>
+</html>
